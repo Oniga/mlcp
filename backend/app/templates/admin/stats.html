@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% block title %}Statistici — MLCP Admin{% endblock %}
+{% block content %}
+<div class="card">
+  <span class="muted">Total accesări către sursa originală</span>
+  <h2 style="margin:0.2rem 0 0; font-size:1.75rem;">{{ total_clicks }}</h2>
+</div>
+
+<h3 style="font-size:0.95rem;">Cele mai accesate știri</h3>
+<table>
+  <thead><tr><th>Știre</th><th>Sursă</th><th>Accesări</th></tr></thead>
+  <tbody>
+    {% for row in top_articles %}
+    <tr>
+      <td><a class="link" href="{{ frontend_url }}/article/{{ row.id }}" target="_blank" rel="noopener">{{ row.title }}</a></td>
+      <td>{{ row.source_name }}</td>
+      <td>{{ row.clicks }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3" class="muted">Nicio accesare înregistrată încă.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h3 style="font-size:0.95rem;">Pe surse</h3>
+<table>
+  <thead><tr><th>Sursă</th><th>Accesări</th></tr></thead>
+  <tbody>
+    {% for row in per_source %}
+    <tr><td>{{ row.name }}</td><td>{{ row.clicks }}</td></tr>
+    {% else %}
+    <tr><td colspan="2" class="muted">Nicio accesare înregistrată încă.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

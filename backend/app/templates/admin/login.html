@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% block title %}Login — MLCP Admin{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 360px; margin: 3rem auto;">
+  <h1 style="font-size:1.1rem; margin-top:0;">MLCP Admin</h1>
+  <form method="post" action="/admin-ui/login">
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required style="width:100%;">
+    </div>
+    <div class="field">
+      <label for="password">Parolă</label>
+      <input id="password" name="password" type="password" required style="width:100%;">
+    </div>
+    <button class="btn primary" type="submit" style="width:100%;">Conectare</button>
+  </form>
+</div>
+{% endblock %}

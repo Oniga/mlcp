@@ -1,0 +1,59 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ source.name }} — MLCP Admin{% endblock %}
+{% block content %}
+<p><a class="link" href="/admin-ui">&larr; Toate sursele</a></p>
+
+<div class="card">
+  <h2 style="font-size:1rem; margin-top:0;">{{ source.name }}</h2>
+  <form method="post" action="/admin-ui/sources/{{ source.id }}/edit">
+    <div class="row">
+      <div class="field">
+        <label for="name">Nume</label>
+        <input id="name" name="name" type="text" value="{{ source.name }}">
+      </div>
+      <div class="field">
+        <label for="rss_url">RSS URL</label>
+        <input id="rss_url" name="rss_url" type="text" value="{{ source.rss_url or '' }}" style="width:22rem;">
+      </div>
+      <div class="field">
+        <label for="category_default">Categorie implicită</label>
+        <input id="category_default" name="category_default" type="text" value="{{ source.category_default or '' }}">
+      </div>
+      <div class="field">
+        <label for="fetch_interval_minutes">Interval (min)</label>
+        <input id="fetch_interval_minutes" name="fetch_interval_minutes" type="number" value="{{ source.fetch_interval_minutes }}" min="5" style="width:6rem;">
+      </div>
+      <button class="btn primary" type="submit">Salvează</button>
+    </div>
+  </form>
+  <p class="muted">Homepage: <a class="link" href="{{ source.homepage_url }}" target="_blank" rel="noopener">{{ source.homepage_url }}</a></p>
+</div>
+
+<h3 style="font-size:0.95rem;">Istoric rulări (ultimele 20)</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Început</th>
+      <th>Stare</th>
+      <th>Găsite</th>
+      <th>Noi</th>
+      <th>Eșuate</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in runs %}
+    <tr>
+      <td>{{ r.started_at.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+      <td><span class="badge {{ r.status }}">{{ r.status }}</span></td>
+      <td>{{ r.items_found }}</td>
+      <td>{{ r.items_new }}</td>
+      <td>{{ r.items_failed }}</td>
+      <td><a class="link" href="/admin-ui/sources/{{ source.id }}/runs/{{ r.id }}">detalii</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted">Nicio rulare încă.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

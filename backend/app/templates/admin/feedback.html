@@ -1,0 +1,43 @@
+{% extends "admin/base.html" %}
+{% block title %}Feedback — MLCP Admin{% endblock %}
+{% block content %}
+<table>
+  <thead>
+    <tr>
+      <th>Titlu</th>
+      <th>Mesaj</th>
+      <th>Trimis de</th>
+      <th>Data</th>
+      <th>Stare</th>
+      <th>Acțiuni</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for f in items %}
+    <tr>
+      <td>{{ f.title }}</td>
+      <td style="max-width:24rem;">{{ f.suggestion }}</td>
+      <td>{{ f.submitted_by }}</td>
+      <td class="muted">{{ f.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+      <td><span class="badge {{ 'success' if f.status == 'reviewed' else ('none' if f.status == 'archived' else 'running') }}">{{ f.status }}</span></td>
+      <td>
+        {% if f.status != 'reviewed' %}
+        <form class="inline" method="post" action="/admin-ui/feedback/{{ f.id }}/status">
+          <input type="hidden" name="status" value="reviewed">
+          <button class="btn" type="submit">Marchează ca văzut</button>
+        </form>
+        {% endif %}
+        {% if f.status != 'archived' %}
+        <form class="inline" method="post" action="/admin-ui/feedback/{{ f.id }}/status">
+          <input type="hidden" name="status" value="archived">
+          <button class="btn" type="submit">Arhivează</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted">Niciun feedback trimis încă.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

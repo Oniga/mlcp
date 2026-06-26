@@ -1,0 +1,63 @@
+{% extends "admin/base.html" %}
+{% block title %}Conturi — MLCP Admin{% endblock %}
+{% block content %}
+<form class="card" method="get" action="/admin-ui/users" style="display:flex; gap:0.75rem; align-items:end; flex-wrap:wrap;">
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <input type="hidden" name="dir" value="{{ dir }}">
+  <div class="field" style="margin-bottom:0;">
+    <label for="q">Căutare (email / nume)</label>
+    <input id="q" name="q" type="text" value="{{ q }}" placeholder="ex: lucian@...">
+  </div>
+  <div class="field" style="margin-bottom:0;">
+    <label for="type">Tip cont</label>
+    <select id="type" name="type">
+      <option value="all" {{ "selected" if type == "all" }}>Toate</option>
+      <option value="guest" {{ "selected" if type == "guest" }}>Oaspete</option>
+      <option value="registered" {{ "selected" if type == "registered" }}>Înregistrat</option>
+      <option value="admin" {{ "selected" if type == "admin" }}>Admin</option>
+    </select>
+  </div>
+  <button class="btn primary" type="submit">Filtrează</button>
+  {% if q or type != "all" %}<a class="btn" href="/admin-ui/users">Resetează</a>{% endif %}
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th><a class="link" href="{{ sort_links.account }}">Cont {% if sort == "account" %}{{ "▲" if dir == "asc" else "▼" }}{% endif %}</a></th>
+      <th><a class="link" href="{{ sort_links.type }}">Tip {% if sort == "type" %}{{ "▲" if dir == "asc" else "▼" }}{% endif %}</a></th>
+      <th><a class="link" href="{{ sort_links.tags }}">Etichete {% if sort == "tags" %}{{ "▲" if dir == "asc" else "▼" }}{% endif %}</a></th>
+      <th><a class="link" href="{{ sort_links.favorites }}">Favorite {% if sort == "favorites" %}{{ "▲" if dir == "asc" else "▼" }}{% endif %}</a></th>
+      <th><a class="link" href="{{ sort_links.saved }}">Salvate {% if sort == "saved" %}{{ "▲" if dir == "asc" else "▼" }}{% endif %}</a></th>
+      <th><a class="link" href="{{ sort_links.created_at }}">Creat la {% if sort == "created_at" %}{{ "▲" if dir == "asc" else "▼" }}{% endif %}</a></th>
+      <th>Acțiuni</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td>{{ row.user.email or row.user.display_name }}</td>
+      <td>
+        {% if row.user.is_admin %}<span class="badge on">admin</span>{% endif %}
+        <span class="badge {{ 'none' if row.user.is_guest else 'success' }}">{{ 'oaspete' if row.user.is_guest else 'înregistrat' }}</span>
+      </td>
+      <td>{{ row.tags }}</td>
+      <td>{{ row.favorites }}</td>
+      <td>{{ row.saved }}</td>
+      <td class="muted">{{ row.user.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+      <td>
+        {% if row.user.id == current_admin_id %}
+          <span class="muted">(contul tău)</span>
+        {% else %}
+        <form class="inline" method="post" action="/admin-ui/users/{{ row.user.id }}/delete" onsubmit="return confirm('Ștergi acest cont? Etichetele, favoritele și știrile salvate ale lui vor fi șterse.');">
+          <button class="btn danger" type="submit">Șterge</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="muted">Niciun cont găsit.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

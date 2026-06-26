@@ -1,0 +1,32 @@
+{% extends "admin/base.html" %}
+{% block title %}Rulare — MLCP Admin{% endblock %}
+{% block content %}
+<p><a class="link" href="/admin-ui/sources/{{ source.id }}">&larr; {{ source.name }}</a></p>
+
+<div class="card">
+  <p>
+    <span class="badge {{ run.status }}">{{ run.status }}</span>
+    început {{ run.started_at.strftime('%d.%m.%Y %H:%M:%S') }}
+    {% if run.finished_at %}· terminat {{ run.finished_at.strftime('%H:%M:%S') }}{% endif %}
+  </p>
+  <p class="muted">găsite {{ run.items_found }} · noi {{ run.items_new }} · eșuate {{ run.items_failed }}</p>
+  {% if run.error_message %}<div class="flash error">{{ run.error_message }}</div>{% endif %}
+</div>
+
+<table>
+  <thead>
+    <tr><th>URL</th><th>Rezultat</th><th>Eroare</th></tr>
+  </thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      <td><a class="link" href="{{ item.url }}" target="_blank" rel="noopener">{{ item.url }}</a></td>
+      <td><span class="badge {{ 'success' if item.outcome == 'inserted' else ('none' if item.outcome == 'duplicate' else 'failed') }}">{{ item.outcome }}</span></td>
+      <td class="muted">{{ item.error_message or '' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3" class="muted">Niciun element înregistrat pentru această rulare.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

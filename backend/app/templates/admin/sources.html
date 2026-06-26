@@ -1,0 +1,73 @@
+{% extends "admin/base.html" %}
+{% block title %}Surse — MLCP Admin{% endblock %}
+{% block content %}
+<div class="card">
+  <h2 style="font-size:1rem; margin-top:0;">Adaugă sursă globală</h2>
+  <form method="post" action="/admin-ui/sources">
+    <div class="row">
+      <div class="field">
+        <label for="homepage_url">URL homepage *</label>
+        <input id="homepage_url" name="homepage_url" type="text" placeholder="https://exemplu.ro" required>
+      </div>
+      <div class="field">
+        <label for="name">Nume (opțional)</label>
+        <input id="name" name="name" type="text" placeholder="se detectează din feed">
+      </div>
+      <div class="field">
+        <label for="rss_url">RSS URL (opțional, auto-detectat dacă e gol)</label>
+        <input id="rss_url" name="rss_url" type="text">
+      </div>
+      <div class="field">
+        <label for="category_default">Categorie implicită</label>
+        <input id="category_default" name="category_default" type="text">
+      </div>
+      <div class="field">
+        <label for="fetch_interval_minutes">Interval (min)</label>
+        <input id="fetch_interval_minutes" name="fetch_interval_minutes" type="number" value="10" min="5" style="width:6rem;">
+      </div>
+      <button class="btn primary" type="submit">Adaugă</button>
+    </div>
+  </form>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Sursă</th>
+      <th>Stare</th>
+      <th>Ultima rulare</th>
+      <th>Ultimul succes</th>
+      <th>Rulări eșuate</th>
+      <th>Acțiuni</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for s in sources %}
+    <tr>
+      <td><a class="link" href="/admin-ui/sources/{{ s.id }}">{{ s.name }}</a><br><span class="muted">{{ s.slug }}</span></td>
+      <td><span class="badge {{ 'on' if s.is_enabled else 'off' }}">{{ 'activă' if s.is_enabled else 'dezactivată' }}</span></td>
+      <td>
+        {% if s.last_run_at %}
+          <span class="badge {{ s.last_run_status }}">{{ s.last_run_status }}</span>
+          <br><span class="muted">{{ s.last_run_at.strftime('%d.%m %H:%M') }}</span>
+        {% else %}
+          <span class="badge none">niciodată</span>
+        {% endif %}
+      </td>
+      <td>{{ s.last_success_at.strftime('%d.%m %H:%M') if s.last_success_at else '—' }}</td>
+      <td>{{ s.failed_run_count }}</td>
+      <td>
+        <form class="inline" method="post" action="/admin-ui/sources/{{ s.id }}/toggle">
+          <button class="btn" type="submit">{{ 'Dezactivează' if s.is_enabled else 'Activează' }}</button>
+        </form>
+        <form class="inline" method="post" action="/admin-ui/sources/{{ s.id }}/delete" onsubmit="return confirm('Ștergi sursa {{ s.name }}? Articolele ei vor fi șterse.');">
+          <button class="btn danger" type="submit">Șterge</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted">Nicio sursă globală încă.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

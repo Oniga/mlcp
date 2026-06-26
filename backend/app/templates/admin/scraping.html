@@ -1,0 +1,43 @@
+{% extends "admin/base.html" %}
+{% block title %}Scraping — MLCP Admin{% endblock %}
+{% block content %}
+<div class="card" style="display:flex; align-items:center; justify-content:space-between;">
+  <div>
+    <h2 style="font-size:1rem; margin:0;">Rulează scraping pentru toate sursele</h2>
+    <p class="muted" style="margin:0.2rem 0 0;">Pornește o rulare imediată pentru fiecare sursă globală activă, fără să aștepți intervalul programat.</p>
+  </div>
+  <form method="post" action="/admin-ui/scraping/run-all">
+    <button class="btn primary" type="submit">Rulează acum</button>
+  </form>
+</div>
+
+<h3 style="font-size:0.95rem;">Cronologie rulări (ultimele 100, toate sursele)</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Sursă</th>
+      <th>Început</th>
+      <th>Stare</th>
+      <th>Găsite</th>
+      <th>Noi</th>
+      <th>Eșuate</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in runs %}
+    <tr>
+      <td><a class="link" href="/admin-ui/sources/{{ row.source_id }}">{{ row.source_name }}</a></td>
+      <td>{{ row.started_at.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+      <td><span class="badge {{ row.status }}">{{ row.status }}</span></td>
+      <td>{{ row.items_found }}</td>
+      <td>{{ row.items_new }}</td>
+      <td>{{ row.items_failed }}</td>
+      <td><a class="link" href="/admin-ui/sources/{{ row.source_id }}/runs/{{ row.id }}">detalii</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="muted">Nicio rulare înregistrată încă.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

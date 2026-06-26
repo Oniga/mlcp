@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}MLCP Admin{% endblock %}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f4f5; color: #18181b; }
+    header { background: #18181b; color: white; padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 1.5rem; }
+    header a { color: #e4e4e7; text-decoration: none; font-size: 0.9rem; }
+    header a:hover { color: white; text-decoration: underline; }
+    header .brand { font-weight: 700; margin-right: auto; color: white; }
+    main { padding: 1.5rem; max-width: 1100px; margin: 0 auto; }
+    table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+    th, td { padding: 0.5rem 0.75rem; text-align: left; border-bottom: 1px solid #e4e4e7; font-size: 0.875rem; }
+    th { background: #fafafa; font-weight: 600; color: #52525b; }
+    tr:last-child td { border-bottom: none; }
+    .card { background: white; border-radius: 8px; padding: 1rem 1.25rem; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); margin-bottom: 1.25rem; }
+    .badge { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .badge.success { background: #dcfce7; color: #166534; }
+    .badge.partial { background: #fef9c3; color: #854d0e; }
+    .badge.failed { background: #fee2e2; color: #991b1b; }
+    .badge.running { background: #dbeafe; color: #1e40af; }
+    .badge.none { background: #f4f4f5; color: #71717a; }
+    .badge.on { background: #dcfce7; color: #166534; }
+    .badge.off { background: #f4f4f5; color: #71717a; }
+    .btn { display: inline-block; padding: 0.35rem 0.75rem; border-radius: 6px; border: 1px solid #d4d4d8; background: white; color: #18181b; font-size: 0.8rem; cursor: pointer; text-decoration: none; }
+    .btn:hover { background: #f4f4f5; }
+    .btn.primary { background: #2563eb; color: white; border-color: #2563eb; }
+    .btn.primary:hover { background: #1d4ed8; }
+    .btn.danger { color: #b91c1c; border-color: #fecaca; }
+    .btn.danger:hover { background: #fef2f2; }
+    form.inline { display: inline; }
+    input, select { padding: 0.4rem 0.6rem; border: 1px solid #d4d4d8; border-radius: 6px; font-size: 0.875rem; }
+    label { font-size: 0.8rem; color: #52525b; display: block; margin-bottom: 0.2rem; }
+    .field { margin-bottom: 0.75rem; }
+    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end; }
+    .flash { padding: 0.6rem 0.9rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.875rem; }
+    .flash.error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .flash.message { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .muted { color: #71717a; font-size: 0.8rem; }
+    a.link { color: #2563eb; text-decoration: none; }
+    a.link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  {% if show_nav %}
+  <header>
+    <span class="brand">MLCP Admin</span>
+    <a href="/admin-ui">Surse</a>
+    <a href="/admin-ui/scraping">Scraping</a>
+    <a href="/admin-ui/feedback">Feedback</a>
+    <a href="/admin-ui/users">Conturi</a>
+    <a href="/admin-ui/stats">Statistici</a>
+    <form class="inline" method="post" action="/admin-ui/logout">
+      <button class="btn" type="submit" style="background:transparent;border:none;color:#e4e4e7;cursor:pointer;">Logout</button>
+    </form>
+  </header>
+  {% endif %}
+  <main>
+    {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+    {% if message %}<div class="flash message">{{ message }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
