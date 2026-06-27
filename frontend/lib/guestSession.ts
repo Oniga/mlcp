@@ -26,6 +26,7 @@ export async function ensureGuestToken(): Promise<string> {
   const { guest_token: token } = (await res.json()) as { guest_token: string };
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
     maxAge: ONE_YEAR_SECONDS,
@@ -47,12 +48,14 @@ export async function setSessionCookies(accessToken: string, refreshToken: strin
   const store = await cookies();
   store.set(SESSION_COOKIE, accessToken, {
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
     maxAge: ONE_YEAR_SECONDS,
   });
   store.set(REFRESH_COOKIE, refreshToken, {
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
     maxAge: ONE_YEAR_SECONDS,

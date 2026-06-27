@@ -77,6 +77,7 @@ async def login_submit(
         SESSION_COOKIE,
         create_refresh_token(user.id),
         httponly=True,
+        secure=settings.environment == "production",
         samesite="lax",
         path="/admin-ui",
         max_age=60 * 60 * 24 * 30,

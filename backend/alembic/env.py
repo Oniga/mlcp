@@ -10,9 +10,11 @@ from alembic import context
 import app.models  # noqa: F401  ensures all models are registered on Base.metadata
 from app.core.config import settings
 from app.db.base import Base
+from app.db.session import _engine_url_and_connect_args
 
 config = context.config
-config.set_main_option("sqlalchemy.url", settings.database_url)
+_migration_url, _migration_connect_args = _engine_url_and_connect_args(settings.database_url)
+config.set_main_option("sqlalchemy.url", _migration_url)
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
@@ -45,6 +47,7 @@ async def run_migrations_online() -> None:
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args=_migration_connect_args,
     )
 
     async with connectable.connect() as connection:

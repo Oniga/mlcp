@@ -52,6 +52,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     const response = NextResponse.next({ request });
     response.cookies.set(SESSION_COOKIE, newAccessToken, {
       httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
       maxAge: ONE_YEAR_SECONDS,
