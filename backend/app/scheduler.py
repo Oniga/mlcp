@@ -1,4 +1,3 @@
-import asyncio
 import logging
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -9,8 +8,7 @@ from app.models.source import Source
 from app.scraping.pipeline import run_source
 from app.scraping.retention import archive_old_articles
 
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("mlcp.worker")
+logger = logging.getLogger("mlcp.scheduler")
 
 
 async def run_source_job(source_id) -> None:
@@ -35,7 +33,12 @@ async def run_retention_job() -> None:
         logger.info("retention archived=%s", archived)
 
 
-async def main() -> None:
+async def start_scheduler() -> AsyncIOScheduler:
+    # Runs in-process inside the API, not as a separate worker: Render's free
+    # plan has no background-worker service type, and this matches the
+    # original "APScheduler in-process is enough at this scale" design anyway.
+    # Don't run the API with multiple Uvicorn workers without revisiting this
+    # — every worker process would schedule (and run) the same jobs.
     scheduler = AsyncIOScheduler()
 
     async with async_session_factory() as db:
@@ -58,9 +61,5 @@ async def main() -> None:
     scheduler.add_job(run_retention_job, trigger="interval", hours=24, id="retention")
 
     scheduler.start()
-    logger.info("worker started with %s source jobs", len(sources))
-    await asyncio.Event().wait()
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
+    logger.info("scheduler started with %s source jobs", len(sources))
+    return scheduler

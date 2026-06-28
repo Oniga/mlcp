@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -15,8 +17,17 @@ from app.api.sources import router as sources_router
 from app.api.tags import router as tags_router
 from app.core.config import settings
 from app.db.session import engine
+from app.scheduler import start_scheduler
 
-app = FastAPI(title="MLCP API")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    scheduler = await start_scheduler()
+    yield
+    scheduler.shutdown()
+
+
+app = FastAPI(title="MLCP API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

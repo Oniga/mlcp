@@ -22,18 +22,3 @@ services:
         sync: false
       - key: FRONTEND_URL
         sync: false
-
-  - type: worker
-    name: mlcp-worker
-    runtime: python
-    rootDir: backend
-    plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: python -m app.worker
-    envVars:
-      - key: PYTHON_VERSION
-        value: 3.12.10
-      - key: PYTHONUNBUFFERED
-        value: "1"
-      - key: DATABASE_URL
-        sync: false

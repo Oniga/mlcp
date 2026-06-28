@@ -1,23 +1,20 @@
 # MLCP — Revista presei
 
-Agregator de știri din presa românească. Next.js (frontend) + FastAPI (backend) + worker de scraping separat, Postgres ca bază de date.
+Agregator de știri din presa românească. Next.js (frontend) + FastAPI (backend, cu scraping-ul programat în același proces via APScheduler), Postgres ca bază de date.
 
 ## Structură
 
 - `frontend/` — Next.js 16 (App Router, TypeScript), portul 3000 în dev.
-- `backend/` — FastAPI (SQLAlchemy 2.0 async + asyncpg), portul 8010 în dev. Conține și `app/worker.py`, procesul separat de scraping programat (APScheduler).
-- `render.yaml` — Blueprint Render pentru cele două servicii backend (web + worker).
+- `backend/` — FastAPI (SQLAlchemy 2.0 async + asyncpg), portul 8010 în dev. `app/scheduler.py` pornește scraping-ul programat (APScheduler) la startup-ul procesului — niciun worker separat.
+- `render.yaml` — Blueprint Render pentru serviciul backend.
 
 ## Dezvoltare locală
 
 ```powershell
-# Backend
+# Backend (scraping-ul programat pornește automat odată cu API-ul)
 cd backend
 .\.venv\Scripts\activate
 uvicorn app.main:app --reload --port 8010
-
-# Worker (proces separat)
-python -m app.worker
 
 # Frontend
 cd frontend
@@ -28,7 +25,7 @@ Variabile de mediu locale: `backend/.env` (vezi `.env.example`) și `frontend/.e
 
 ## Deployment în cloud
 
-Stack: **Vercel** (frontend) + **Render** (backend API + worker) + **Neon** (Postgres). Niciun cost obligatoriu — toate trei au un tier gratuit suficient pentru acest proiect.
+Stack: **Vercel** (frontend) + **Render** (backend API, cu scraping-ul programat în același proces) + **Neon** (Postgres). Niciun cost obligatoriu — toate trei au un tier gratuit suficient pentru acest proiect. (Render nu oferă un serviciu separat de tip „Background Worker” pe planul gratuit — de aceea scraping-ul rulează direct în procesul API, pornit la startup din `app/scheduler.py`.)
 
 ### 1. GitHub
 
@@ -47,16 +44,16 @@ git push -u origin main
 3. Copiază connection string-ul din dashboard (formă: `postgresql://user:pass@ep-xxx.neon.tech/mlcp?sslmode=require`).
 4. Transformă-l pentru asyncpg, schimbând doar schema: `postgresql+asyncpg://user:pass@ep-xxx.neon.tech/mlcp?sslmode=require`. (Partea `sslmode=require` e tradusă automat de backend în parametrul `ssl` cerut de asyncpg — nu trebuie editată manual.)
 
-### 3. Render (backend + worker)
+### 3. Render (backend)
 
 1. Creează un cont pe [render.com](https://render.com) cu „Sign in with GitHub”.
-2. New → Blueprint → alege repo-ul → Render detectează automat `render.yaml` și propune cele două servicii: `mlcp-backend` (web) și `mlcp-worker`.
-3. La fiecare serviciu, completează variabilele marcate „sync: false”:
-   - `DATABASE_URL` — connection string-ul de la Neon (pasul 2), pe **ambele** servicii.
-   - `CORS_ORIGINS` (doar pe `mlcp-backend`) — `["https://<domeniul-vercel>"]` (îl completezi după pasul 4, poți pune temporar `["http://localhost:3000"]` și revii).
-   - `FRONTEND_URL` (doar pe `mlcp-backend`) — `https://<domeniul-vercel>` (la fel, revii după pasul 4).
+2. New → Blueprint → alege repo-ul → Render detectează automat `render.yaml` și propune serviciul `mlcp-backend` (web).
+3. Completează variabilele marcate „sync: false”:
+   - `DATABASE_URL` — connection string-ul de la Neon (pasul 2).
+   - `CORS_ORIGINS` — `["https://<domeniul-vercel>"]` (îl completezi după pasul 4, poți pune temporar `["http://localhost:3000"]` și revii).
+   - `FRONTEND_URL` — `https://<domeniul-vercel>` (la fel, revii după pasul 4).
 4. `JWT_SECRET` se generează automat de Render (`generateValue: true`) — nu trebuie completat manual.
-5. Deploy. La primul deploy, `buildCommand` rulează automat `alembic upgrade head`, deci schema bazei de date se creează singură.
+5. Deploy. La primul deploy, `buildCommand` rulează automat `alembic upgrade head`, deci schema bazei de date se creează singură. La startup, scraping-ul programat pornește automat (vezi log-urile pentru „scheduler started with N source jobs”).
 6. Populează sursele inițiale, din Render Shell (tab „Shell” pe serviciul `mlcp-backend`):
    ```
    python -m scripts.seed_sources
@@ -81,4 +78,4 @@ git push -u origin main
 - Semnează-te ca guest, adaugă un favorit, dă refresh — persistă.
 - `https://mlcp-backend.onrender.com/health` → `{"status":"ok"}`.
 - `https://mlcp-backend.onrender.com/admin-ui` → login cu contul creat la `seed_admin`.
-- După ~10 minute, verifică în admin că au apărut articole noi (worker-ul rulează scraping-ul programat).
+- După ~10 minute, verifică în admin că au apărut articole noi (scraping-ul programat rulează în procesul backend-ului). Dacă serviciul Render gratuit a "adormit" din inactivitate, prima cerere îl trezește și scraping-ul repornește automat.
