@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from sqlalchemy import select
@@ -56,6 +57,11 @@ async def start_scheduler() -> AsyncIOScheduler:
             # the scheduler with a ConflictingIdError at startup.
             id=f"source-{source.id}",
             jitter=30,
+            # Interval triggers otherwise wait a full interval before the
+            # first run — fire immediately on startup too, so a fresh deploy
+            # (or a free-tier Render instance waking from sleep) doesn't sit
+            # with an empty feed for up to fetch_interval_minutes.
+            next_run_time=datetime.now(),
         )
 
     scheduler.add_job(run_retention_job, trigger="interval", hours=24, id="retention")
